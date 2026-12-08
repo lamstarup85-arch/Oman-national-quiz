@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b4d">
+<title>تحدّي الانتماء | عُمان في قلوبنا</title>
+<style>
+:root{--green:#176b4d;--deep:#104b37;--red:#b52d36;--gold:#d9a441;--ink:#18352b;--muted:#63766d;--paper:#fffdf8;--line:#e4e9e2}
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;color:var(--ink);background:linear-gradient(150deg,#edf5ef,#fbf8ee 55%,#f6ece7);min-height:100vh;padding:24px 14px}
+.wrap{max-width:760px;margin:auto}.hero{background:linear-gradient(120deg,var(--deep),var(--green));color:white;border-radius:24px;padding:26px 22px;text-align:center;position:relative;overflow:hidden;box-shadow:0 12px 30px #104b3722}
+.flag{font-size:42px;margin-bottom:8px}.hero h1{margin:4px 0 8px;font-size:clamp(25px,5vw,36px)}.hero p{margin:0;color:#e2f1e8;line-height:1.8}
+.meta{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:16px}.pill{background:#ffffff20;border:1px solid #ffffff35;padding:7px 13px;border-radius:30px;font-size:13px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px;box-shadow:0 8px 24px #18352b0c}
+.topline{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-bottom:12px}.track{height:9px;background:#e8eee8;border-radius:20px;overflow:hidden}.fill{height:100%;background:var(--green);width:0;transition:width .25s}
+.qnum{color:var(--green);font-weight:bold;text-align:center;margin:20px 0 8px}.question{font-size:clamp(20px,4vw,26px);line-height:1.7;text-align:center;margin:0 0 20px}
+.answers{display:grid;gap:11px}.answer{width:100%;border:1.5px solid var(--line);background:white;border-radius:14px;padding:14px 15px;text-align:right;font:inherit;font-size:16px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:12px;transition:.15s}
+.answer:hover:not(:disabled){border-color:var(--green);background:#f4faf5}.letter{width:32px;height:32px;flex:none;border-radius:50%;background:#eef3ed;color:var(--green);display:grid;place-items:center;font-weight:bold}.answer.selected{border-color:var(--green);background:#edf7f0}.answer.correct{border-color:#24945b;background:#eff9f2}.answer.wrong{border-color:#c34a4a;background:#fff1f0}.answer:disabled{cursor:default}
+.feedback{margin-top:15px;padding:13px 15px;border-radius:13px;line-height:1.7;display:none}.feedback.show{display:block}.feedback.good{background:#edf8f0;color:#176b3d}.feedback.bad{background:#fff2ed;color:#93412e}
+button.primary{border:0;border-radius:13px;background:var(--green);color:white;padding:14px 20px;font:inherit;font-weight:bold;font-size:16px;cursor:pointer;width:100%;margin-top:18px}button.primary:disabled{opacity:.45;cursor:not-allowed}
+.result{text-align:center;display:none;padding:12px 4px}.result.show{display:block}.medal{font-size:56px}.score{font-size:42px;color:var(--green);font-weight:bold;margin:12px}.result h2{margin:8px}.result p{line-height:1.8;color:var(--muted)}
+.footer{text-align:center;color:var(--muted);font-size:13px;padding:18px 8px}
+@media(max-width:480px){body{padding:14px 10px}.panel{padding:17px}.hero{padding:23px 15px}.answer{font-size:15px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+  <div class="flag">🇴🇲</div>
+  <h1>تحدّي الانتماء</h1>
+  <p>عُمان في قلوبنا</p>
+  <div class="meta"><span class="pill">15 سؤالًا</span><span class="pill">المستوى: سهل</span><span class="pill">اختيار من متعدد</span></div>
+</header>
+<section class="panel" id="quiz">
+  <div class="topline"><span id="progressText">السؤال 1 من 15</span><strong id="scoreText">النقاط: 0</strong></div>
+  <div class="track"><div class="fill" id="progress"></div></div>
+  <div id="questionArea">
+    <div class="qnum" id="qnum">السؤال الأول</div>
+    <h2 class="question" id="question"></h2>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <button class="primary" id="action" disabled>تأكيد الإجابة</button>
+  </div>
+  <div class="result" id="result" aria-live="polite">
+    <div class="medal">🏆</div>
+    <h2>انتهت المسابقة!</h2>
+    <div class="score" id="finalScore"></div>
+    <h2 id="message"></h2>
+    <p id="summary"></p>
+    <button class="primary" id="restart">إعادة المسابقة</button>
+  </div>
+</section>
+<div class="footer">عُمان هويتنا.. والانتماء فخرنا 🇴🇲<br><strong style="display:inline-block;margin-top:8px;color:#176b4d">إعداد: أ. لمياء الفارسي</strong></div>
+</main>
+<script>
+const questions = [
+{q:"ما عاصمة سلطنة عُمان؟",o:["صلالة","مسقط","نزوى","صحار"],a:1},
+{q:"ما العملة الرسمية في سلطنة عُمان؟",o:["الدينار","الدرهم","الريال العُماني","الريال السعودي"],a:2},
+{q:"ما اللغة الرسمية في سلطنة عُمان؟",o:["الإنجليزية","العربية","الفرنسية","الإسبانية"],a:1},
+{q:"من هو سلطان سلطنة عُمان الحالي؟",o:["السلطان قابوس بن سعيد","السلطان هيثم بن طارق","السلطان سعيد بن تيمور","السلطان تيمور بن فيصل"],a:1},
+{q:"ما ألوان علم سلطنة عُمان؟",o:["الأحمر والأبيض والأخضر","الأزرق والأبيض والأحمر","الأخضر والأصفر والأسود","الأحمر والأصفر والأبيض"],a:0},
+{q:"ما الرمز الوطني الذي يظهر في شعار سلطنة عُمان؟",o:["النخلة","الصقر","الخنجر والسيفان","السفينة"],a:2},
+{q:"في أي جزء من شبه الجزيرة العربية تقع سلطنة عُمان؟",o:["الشمال الغربي","الجنوب الشرقي","الوسط","الشمال الشرقي"],a:1},
+{q:"ما المحافظة العُمانية المشهورة بموسم الخريف؟",o:["مسقط","الداخلية","ظفار","البريمي"],a:2},
+{q:"ما الشجرة التي يُستخرج منها اللبان العُماني؟",o:["النخيل","شجرة اللبان","السدر","الزيتون"],a:1},
+{q:"أين تقع قلعة نزوى؟",o:["ولاية نزوى","ولاية صور","ولاية صحار","ولاية صلالة"],a:0},
+{q:"ما اسم أعلى قمة جبلية في سلطنة عُمان؟",o:["الجبل الأخضر","جبل شمس","جبل سمحان","جبل القمر"],a:1},
+{q:"أي من الآتي يُعد من الحرف التقليدية العُمانية؟",o:["صناعة الفخار","صناعة السيارات","صناعة الطائرات","صناعة الحواسيب"],a:0},
+{q:"ما المسطح المائي الذي تطل عليه مدينة مسقط؟",o:["البحر الأحمر","البحر المتوسط","بحر عُمان","البحر الأسود"],a:2},
+{q:"ما اسم النشيد الوطني لسلطنة عُمان؟",o:["بلادي بلادي","السلام السلطاني","موطني","نشيد الخليج"],a:1},
+{q:"أي من هذه الدول تحد سلطنة عُمان من جهة الغرب؟",o:["المغرب","الجزائر","السعودية","الأردن"],a:2}
+];
+const nums=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر"];
+let index=0,score=0,selected=-1,answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[index]; selected=-1;answered=false;
+ $("progressText").textContent=`السؤال ${index+1} من 15`;
+ $("scoreText").textContent=`النقاط: ${score}`;
+ $("progress").style.width=`${index/15*100}%`;
+ $("qnum").textContent=`السؤال ${nums[index]}`;
+ $("question").textContent=item.q;
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("action").disabled=true;$("action").textContent="تأكيد الإجابة";
+ $("answers").innerHTML="";
+ item.o.forEach((option,i)=>{
+  const b=document.createElement("button");b.className="answer";b.type="button";
+  const letter=document.createElement("span");letter.className="letter";letter.textContent=["أ","ب","ج","د"][i];
+  const t=document.createElement("span");t.textContent=option;b.append(letter,t);
+  b.addEventListener("click",()=>{if(answered)return;selected=i;document.querySelectorAll(".answer").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");$("action").disabled=false;});
+  $("answers").appendChild(b);
+ });
+}
+$("action").addEventListener("click",()=>{
+ if(!answered){
+  if(selected<0)return;answered=true;const item=questions[index];
+  const buttons=[...document.querySelectorAll(".answer")];
+  buttons.forEach((b,i)=>{b.disabled=true;if(i===item.a)b.classList.add("correct");if(i===selected&&i!==item.a)b.classList.add("wrong");});
+  if(selected===item.a){score++;$("feedback").textContent="إجابة صحيحة، أحسنتِ!";$("feedback").className="feedback show good";}
+  else{$("feedback").textContent=`ليست الإجابة الصحيحة. الإجابة الصحيحة: ${item.o[item.a]}`;$("feedback").className="feedback show bad";}
+  $("scoreText").textContent=`النقاط: ${score}`;$("action").textContent=index===14?"عرض النتيجة النهائية":"السؤال التالي";
+ }else{
+  if(index<14){index++;render();}
+  else{ $("questionArea").style.display="none";$("result").classList.add("show");$("progress").style.width="100%";$("progressText").textContent="اكتملت المسابقة";$("finalScore").textContent=`${score} / 15`;$("message").textContent=score>=13?"مبدعة وطنية! 🇴🇲":score>=9?"أداء رائع!":"مشاركة جميلة، واصلي التعلّم!";$("summary").textContent=`أجبتِ إجابة صحيحة عن ${score} سؤالًا من أصل 15.`;}
+ }
+});
+$("restart").addEventListener("click",()=>{index=0;score=0;$("questionArea").style.display="block";$("result").classList.remove("show");render();});
+render();
+</script>
+</body></html>
